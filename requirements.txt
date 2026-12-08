@@ -1,0 +1,10 @@
+anthropic>=2.18
+streamlit>=1.40
+pandas
+jinja2
+markdown
+python-docx
+requests
+python-dotenv
+playwright
+pytrends

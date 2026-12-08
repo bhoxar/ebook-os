@@ -1,0 +1,6 @@
+.env
+proyectos/
+__pycache__/
+*.tmp
+.streamlit/secrets.toml
+ebook-os.zip

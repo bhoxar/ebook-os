@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ o.titulo or p.name }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family={{ t.font_h|replace(' ', '+') }}:wght@600;700&family={{ t.font_b|replace(' ', '+') }}:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--p:{{ t.primary }};--a:{{ t.accent }};--bg:{{ t.bg }};--ink:{{ t.ink }};--fh:'{{ t.font_h }}',Georgia,serif;--fb:'{{ t.font_b }}',system-ui,sans-serif}
+@page{size:{{ page_size }};margin:20mm 18mm 22mm}
+@page{@bottom-center{content:counter(page);font:10pt var(--fb);color:#888}}
+@page :first{margin:0;@bottom-center{content:none}}
+*{box-sizing:border-box}
+html{background:#ddd}
+body{margin:0;font:11.5pt/1.6 var(--fb);color:var(--ink);background:var(--bg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{max-width:820px;margin:0 auto;background:var(--bg);padding:48px 56px}
+@media print{html{background:var(--bg)}.sheet{max-width:none;padding:0}}
+h1,h2,h3,h4{font-family:var(--fh);color:var(--p);line-height:1.15;break-after:avoid}
+h2{font-size:20pt;margin:1.4em 0 .4em}h3{font-size:14.5pt;margin:1.2em 0 .3em}h4{font-size:13pt;margin:0 0 .6em}
+p{margin:.55em 0}a{color:var(--p)}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:10.5pt;break-inside:avoid}
+th,td{border:1px solid #cfcfcf;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--p);color:#fff;font-weight:700}
+sup.cite{color:var(--p);font-size:7.5pt;font-weight:700}
+
+/* portada */
+.cover{position:relative;height:297mm;max-height:1130px;margin:-48px -56px 0;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:64px 56px;break-after:page;
+  background:linear-gradient(150deg,var(--p) 0%,color-mix(in srgb,var(--p) 55%,#000) 100%)}
+@media print{.cover{margin:0;height:{% if page_size=='Letter' %}279.4mm{% else %}297mm{% endif %};max-height:none}}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.78) 100%)}
+.cover .deco{position:absolute;border-radius:50%;background:var(--a);opacity:.9}
+.cover>div{position:relative;z-index:2}
+.cover .kicker{display:inline-block;background:var(--a);color:#fff;font-weight:700;padding:6px 14px;border-radius:99px;font-size:11pt}
+.cover h1{color:#fff;font-size:40pt;margin:.35em 0 .2em;text-wrap:balance}
+.cover .sub{font-size:15pt;opacity:.95;max-width:34em}
+.cover .author{margin-top:2em;font-weight:700;letter-spacing:.02em}
+
+/* índice */
+.toc{break-after:page}
+.promise{border-left:6px solid var(--a);padding:14px 18px;background:color-mix(in srgb,var(--a) 12%,var(--bg));font-size:13pt;margin:0 0 28px}
+.toc ol{list-style:none;padding:0;counter-reset:c}
+.toc li{counter-increment:c;display:flex;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px dashed #ccc}
+.toc li::before{content:counter(c,decimal-leading-zero);font:700 15pt var(--fh);color:var(--a);min-width:2em}
+.toc li small{display:block;color:#666}
+
+/* secciones */
+.chapter{break-before:page}
+.opener{background:var(--p);color:#fff;margin:0 0 24px;padding:34px 30px;border-radius:0 0 28px 0}
+.opener .num{font:700 12pt var(--fb);color:var(--a);text-transform:none}
+.opener h2{color:#fff;font-size:26pt;margin:.2em 0 .3em}
+.opener p{margin:0;opacity:.9}
+figure.photo{margin:18px 0;break-inside:avoid}
+figure.photo img{width:100%;max-height:95mm;object-fit:cover;border-radius:14px;display:block}
+figcaption{font-size:8pt;color:#777;margin-top:4px}
+.callout{border-radius:12px;padding:12px 16px;margin:16px 0;break-inside:avoid;background:color-mix(in srgb,var(--p) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--p) 30%,transparent)}
+.callout.alerta{background:#fff4e5;border-color:#f0b35a}
+.callout strong{font-family:var(--fh);color:var(--p);display:block}
+.recipe h2,.recipe h3{font-size:12pt;margin:.8em 0 .2em}
+.recipe{border:2px solid var(--a);border-radius:14px;padding:16px 20px;margin:18px 0;break-inside:avoid}
+
+/* imprimibles */
+.printable{border:2px solid var(--p);border-radius:14px;padding:18px 22px;margin:22px 0;break-inside:avoid;background:#fff}
+.printable h4{border-bottom:2px solid var(--a);padding-bottom:6px}
+.checklist ul{list-style:none;padding:0}
+.checklist li{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
+.box{flex:none;width:15px;height:15px;border:2px solid var(--p);border-radius:4px;margin-top:4px}
+.worksheet .q p{font-weight:700;margin-bottom:2px}
+.lines i{display:block;height:26px;border-bottom:1px solid #bbb}
+.tracker td{height:26px}
+
+.back{break-before:page;font-size:10pt}
+.back li{word-break:break-all}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<section class="cover">
+  {% if cover %}<img src="{{ cover }}" alt="">{% else %}
+  <span class="deco" style="width:420px;height:420px;right:-120px;top:-90px"></span>
+  <span class="deco" style="width:160px;height:160px;right:180px;top:300px;opacity:.5"></span>{% endif %}
+  <div>
+    {% if d.kicker %}<span class="kicker">{{ d.kicker }}</span>{% endif %}
+    <h1>{{ o.titulo or p.name }}</h1>
+    {% if o.subtitulo %}<div class="sub">{{ o.subtitulo }}</div>{% endif %}
+    {% if d.author %}<div class="author">{{ d.author }}</div>{% endif %}
+  </div>
+</section>
+
+<section class="toc">
+  <h2>Lo que vas a lograr</h2>
+  {% if o.promesa %}<div class="promise">{{ o.promesa }}</div>{% endif %}
+  <ol>
+  {% for s in secs %}<li><div>{{ s.title }}<small>{{ s.objetivo }}</small></div></li>{% endfor %}
+  </ol>
+</section>
+
+{% for s in secs %}
+<section class="chapter">
+  <header class="opener"><div class="num">{{ unit_label }} {{ s.n }}</div><h2>{{ s.title }}</h2>{% if s.objetivo %}<p>{{ s.objetivo }}</p>{% endif %}</header>
+  {{ s.body|safe }}
+</section>
+{% endfor %}
+
+<section class="back">
+  {% if sources %}<h2>Fuentes consultadas</h2><ol>{% for s in sources %}<li>{{ s.title }} — <a href="{{ s.url }}">{{ s.url }}</a></li>{% endfor %}</ol>{% endif %}
+  {% if credits %}<h3>Créditos de fotografías</h3><ul>{% for c in credits %}<li>{{ c.credit }}{% if c.credit_url %} — {{ c.credit_url }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% if d.disclaimer %}<h3>Aviso</h3><p>{{ d.disclaimer }}</p>{% endif %}
+  <p>© {{ d.author or '' }} — Todos los derechos reservados. Producto de uso personal; prohibida su reventa o distribución.</p>
+</section>
+
+</div>
+</body>
+</html>
