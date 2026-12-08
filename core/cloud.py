@@ -24,7 +24,10 @@ def _h() -> dict:
 
 
 def _base() -> str:
-    return key("SUPABASE_URL").rstrip("/") + "/storage/v1"
+    url = key("SUPABASE_URL").strip().rstrip("/")
+    for suffix in ("/rest/v1", "/storage/v1", "/auth/v1"):  # acepta la URL copiada con sufijo
+        url = url.removesuffix(suffix)
+    return url + "/storage/v1"
 
 
 def ensure_bucket() -> bool:
