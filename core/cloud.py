@@ -20,7 +20,9 @@ def enabled() -> bool:
 
 def _h() -> dict:
     k = key("SUPABASE_KEY")
-    return {"Authorization": f"Bearer {k}", "apikey": k}
+    if k.startswith("sb_"):  # claves nuevas (sb_secret_...): solo van en el encabezado apikey
+        return {"apikey": k}
+    return {"Authorization": f"Bearer {k}", "apikey": k}  # clave clásica service_role (JWT)
 
 
 def _base() -> str:
