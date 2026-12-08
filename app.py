@@ -86,10 +86,12 @@ with st.sidebar:
         if v:
             st.caption(f"Validación: **{v}**")
     st.caption("Fotos: " + (", ".join(images.available()) or "sin clave (opcional)"))
+    from core import cloud
+    st.caption("Guardado: " + ("☁️ Supabase" if cloud.enabled() else "solo en este servidor"))
     if P():
         st.download_button("💾 Bajar copia del proyecto", json.dumps(P(), ensure_ascii=False, indent=1),
                            f"{P()['slug']}.json", "application/json",
-                           help="En la versión online los archivos se borran al reiniciarse el servidor: guardá esta copia.")
+                           help="Copia de seguridad manual (con Supabase configurado, todo se guarda solo en la nube).")
 
 # ---------------- 🏠 Proyectos ----------------
 if step == STEPS[0]:
@@ -410,6 +412,7 @@ elif step == STEPS[6]:
                 cols[i % 4].image(ph["thumb"])
                 if cols[i % 4].button("Usar", key=f"cv{i}"):
                     d["cover"] = images.download(ph, storage.project_dir(p) / "img")
+                    storage.sync_file(p, d["cover"]["path"])
                     save()
         if st.button("Descargar fotos de los capítulos (bloques :::foto)"):
             with st.spinner("Descargando…"):

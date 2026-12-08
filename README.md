@@ -52,6 +52,15 @@ Se abre en el navegador. Los proyectos se guardan solos en `proyectos/<nombre>/`
   y cargás el número.
 - Los umbrales se cambian en `core/config.py` → `THRESHOLDS`.
 
+## Versión online (Streamlit Cloud + Supabase)
+
+1. share.streamlit.io → Create app → repo `bhoxar/ebook-os`, rama `main`, archivo `app.py`.
+2. En **Secrets** pegá el contenido de `.streamlit/secrets.toml.example` con tus datos.
+3. Con `SUPABASE_URL` y `SUPABASE_KEY`, cada proyecto (JSON, fotos, PDF, Word) se guarda en el bucket
+   privado `ebook-os` de Supabase Storage, que se crea solo. Sin Supabase, el servidor gratuito borra los
+   proyectos al reiniciarse (usá el botón 💾 de copia).
+4. `APP_PASSWORD` protege la app para que nadie gaste tu saldo de Claude.
+
 ## Bloques que entiende el diseñador
 
 Podés escribirlos a mano en cualquier sección:
@@ -102,6 +111,7 @@ core/llm.py         Claude + búsqueda web + citas
 core/pipeline.py    prompts de cada paso
 core/validation.py  Meta Ad Library, Google, TikTok, puntaje
 core/images.py      Unsplash / Pexels
+core/cloud.py       respaldo en Supabase Storage
 core/render.py      HTML, PDF, DOCX
 templates/          plantilla visual del ebook
 ```

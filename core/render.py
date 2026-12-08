@@ -9,7 +9,7 @@ from jinja2 import Environment, FileSystemLoader
 
 from . import images
 from .config import ROOT, THEMES
-from .storage import project_dir
+from .storage import project_dir, sync_file
 
 BLOCK_RE = re.compile(r"^:::(\w+)[ \t]*(.*?)[ \t]*\n(.*?)^:::[ \t]*$", re.M | re.S)
 FOTO_RE = re.compile(r"^:::foto[ \t]+(.+?)[ \t]*$", re.M)
@@ -41,9 +41,12 @@ def resolve_photos(p: dict, with_cover: bool = True) -> None:
         ph = images.first(q, folder)
         if ph:
             photos[q] = ph
+            sync_file(p, Path(ph["path"]))
     if with_cover and not d.get("cover"):
         q = d.get("cover_query") or p.get("keyword") or p.get("subniche") or "book"
         d["cover"] = images.first(q, folder, orientation="portrait")
+        if d["cover"]:
+            sync_file(p, Path(d["cover"]["path"]))
 
 
 def global_sources(p: dict) -> tuple[list[dict], dict]:
@@ -133,6 +136,7 @@ def export_html(p: dict) -> Path:
     out = project_dir(p) / "salida" / f"{p['slug']}.html"
     out.parent.mkdir(exist_ok=True)
     out.write_text(build_html(p), encoding="utf-8")
+    sync_file(p, out)
     return out
 
 
@@ -148,6 +152,7 @@ def export_pdf(p: dict) -> Path:
         page.evaluate("document.fonts.ready")
         page.pdf(path=str(out), print_background=True, prefer_css_page_size=True)
         b.close()
+    sync_file(p, out)
     return out
 
 
@@ -275,4 +280,5 @@ def export_docx(p: dict) -> Path:
     out = project_dir(p) / "salida" / f"{p['slug']}.docx"
     out.parent.mkdir(exist_ok=True)
     doc.save(out)
+    sync_file(p, out)
     return out
